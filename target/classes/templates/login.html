@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - FitTrack</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container py-5 my-auto">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+
+                <!-- Alert Messages -->
+                <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>
+                    <span th:text="${errorMessage}">Invalid credentials.</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${infoMessage}" class="alert alert-info alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    <span th:text="${infoMessage}">Logged out successfully.</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <span th:text="${successMessage}">Account registered!</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="card-header bg-primary text-white text-center py-4 border-0">
+                        <i class="bi bi-heart-pulse-fill fs-1 text-danger"></i>
+                        <h4 class="fw-bold mb-1 mt-2">Welcome Back</h4>
+                        <p class="small mb-0 opacity-75">Sign in to your FitTrack account</p>
+                    </div>
+
+                    <div class="card-body p-4 p-md-5">
+                        <form th:action="@{/login}" method="post">
+                            <div class="mb-3">
+                                <label for="username" class="form-label fw-semibold">Email Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
+                                    <input type="email" class="form-control" id="username" name="username"
+                                           placeholder="e.g. john@fittrack.com" required autofocus>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="password" class="form-label fw-semibold">Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
+                                    <input type="password" class="form-control" id="password" name="password"
+                                           placeholder="Enter password" required>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold shadow-sm">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-4">
+                            <p class="small text-muted mb-0">
+                                Don't have an account?
+                                <a th:href="@{/register}" class="fw-semibold text-primary text-decoration-none">Create an Account</a>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Viva / Demo Helper Card -->
+                    <div class="card-footer bg-light p-3 border-top">
+                        <p class="small fw-semibold text-secondary mb-1">
+                            <i class="bi bi-key-fill text-warning me-1"></i>Demo Credentials (Quick Fill):
+                        </p>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="fillCreds('admin@fittrack.com', 'Admin@123')">
+                                <i class="bi bi-shield-lock me-1"></i>Admin
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="fillCreds('john@fittrack.com', 'User@123')">
+                                <i class="bi bi-person me-1"></i>User (John)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="fillCreds('priya@fittrack.com', 'User@123')">
+                                <i class="bi bi-person me-1"></i>User (Priya)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white py-3 text-center mt-auto">
+        <div class="container small text-secondary">
+            Online Fitness Tracking Application &bull; Academic College Project
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function fillCreds(email, pass) {
+            document.getElementById('username').value = email;
+            document.getElementById('password').value = pass;
+        }
+    </script>
+</body>
+</html>

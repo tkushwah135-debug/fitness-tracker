@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Challenges - FitTrack</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container py-4">
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-1"><i class="bi bi-trophy-fill text-warning me-2"></i>Fitness Challenges</h2>
+                <p class="text-muted mb-0">Push your limits with structured fitness goals and track your completion.</p>
+            </div>
+            <a th:href="@{/user/dashboard}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left: Available Community Challenges -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="card-header bg-white py-3 border-0">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-fire text-danger me-2"></i>Active & Upcoming Challenges</h5>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="row g-3">
+                            <div class="col-12" th:each="c : ${challenges}">
+                                <div class="card border rounded-3 p-3 h-100">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h5 class="fw-bold text-dark mb-0" th:text="${c.title}">Challenge Title</h5>
+                                        <span class="badge bg-light text-muted border">
+                                            <i class="bi bi-calendar3 me-1"></i>
+                                            <span th:text="${c.startDate}">2026-09-01</span> to <span th:text="${c.endDate}">2026-09-30</span>
+                                        </span>
+                                    </div>
+                                    <p class="text-muted small mb-3" th:text="${c.description}">Description...</p>
+                                    <div>
+                                        <span th:if="${#sets.contains(joinedChallengeIds, c.id)}" class="badge bg-success-subtle text-success p-2">
+                                            <i class="bi bi-check-circle-fill me-1"></i>Already Enrolled
+                                        </span>
+                                        <form th:unless="${#sets.contains(joinedChallengeIds, c.id)}"
+                                              th:action="@{'/user/challenges/join/' + ${c.id}}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-primary btn-sm px-3 shadow-sm">
+                                                <i class="bi bi-plus-lg me-1"></i>Join Challenge
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            <div th:if="${#lists.isEmpty(challenges)}" class="text-center py-4 text-muted">
+                                No challenges available at the moment.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: My Challenge History -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="card-header bg-white py-3 border-0">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-bookmark-check-fill text-primary me-2"></i>My Challenge History</h5>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="list-group list-group-flush">
+                            <div th:each="part : ${myParticipations}" class="list-group-item px-0 py-3 border-bottom">
+                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                    <h6 class="fw-bold mb-0" th:text="${part.challenge.title}">Title</h6>
+                                    <span class="badge"
+                                          th:classappend="${part.status == 'COMPLETED'} ? 'bg-success' : 'bg-primary'"
+                                          th:text="${part.status}">IN_PROGRESS</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <small class="text-muted">
+                                        Enrolled on <span th:text="${part.joinedDate}">2026-09-01</span>
+                                    </small>
+                                    <form th:if="${part.status != 'COMPLETED'}" th:action="@{/user/challenges/status}" method="post" class="d-inline">
+                                        <input type="hidden" name="participationId" th:value="${part.id}">
+                                        <input type="hidden" name="status" value="COMPLETED">
+                                        <button type="submit" class="btn btn-outline-success btn-sm py-0">
+                                            <i class="bi bi-check2"></i> Complete
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                            <div th:if="${#lists.isEmpty(myParticipations)}" class="text-center py-4 text-muted">
+                                You haven't joined any challenges yet. Pick one from the left to start!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
