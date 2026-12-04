@@ -3,6 +3,8 @@ package com.fittrack.service;
 import com.fittrack.entity.User;
 import com.fittrack.entity.Workout;
 import com.fittrack.repository.WorkoutRepository;
+import com.fittrack.service.recommendation.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,7 +14,7 @@ import java.util.stream.Collectors;
 
 /**
  * Service class handling Workout logging, updates, deletions,
- * statistics (streak, total minutes), rule-based recommendations,
+ * statistics (streak, total minutes), polymorphic recommendations,
  * and chart aggregations.
  */
 @Service
@@ -21,10 +23,30 @@ public class WorkoutService {
 
     private final WorkoutRepository workoutRepository;
     private final ActivityLogService activityLogService;
+    private final List<RecommendationStrategy> recommendationStrategies;
 
     public WorkoutService(WorkoutRepository workoutRepository, ActivityLogService activityLogService) {
+        this(workoutRepository, activityLogService, defaultStrategies());
+    }
+
+    @Autowired
+    public WorkoutService(WorkoutRepository workoutRepository,
+                          ActivityLogService activityLogService,
+                          List<RecommendationStrategy> recommendationStrategies) {
         this.workoutRepository = workoutRepository;
         this.activityLogService = activityLogService;
+        this.recommendationStrategies = (recommendationStrategies == null || recommendationStrategies.isEmpty())
+                ? defaultStrategies()
+                : recommendationStrategies;
+    }
+
+    private static List<RecommendationStrategy> defaultStrategies() {
+        return List.of(
+                new CardioCrossTrainingStrategy(),
+                new StrengthRecoveryStrategy(),
+                new WeeklyGoalStrategy(),
+                new HighPerformanceStrategy()
+        );
     }
 
     /**
@@ -62,9 +84,7 @@ public class WorkoutService {
         Workout workout = workoutRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Workout not found with id: " + id));
 
-        if (!workout.getUser().getId().equals(user.getId())) {
-            throw new SecurityException("Unauthorized: You do not have permission to edit this workout.");
-        }
+        workout.verifyOwnedBy(user, "edit");
 
         workout.setType(updatedData.getType());
         workout.setDuration(updatedData.getDuration());
@@ -85,9 +105,7 @@ public class WorkoutService {
         Workout workout = workoutRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Workout not found with id: " + id));
 
-        if (!workout.getUser().getId().equals(user.getId())) {
-            throw new SecurityException("Unauthorized: You do not have permission to delete this workout.");
-        }
+        workout.verifyOwnedBy(user, "delete");
 
         workoutRepository.delete(workout);
         activityLogService.log("WORKOUT_DELETED",
@@ -158,18 +176,18 @@ public class WorkoutService {
     }
 
     /**
-     * Rule-based recommendations based on workout history.
+     * Polymorphic rule-based recommendations based on workout history.
      */
     @Transactional(readOnly = true)
     public Map<String, String> getRecommendation(User user) {
         List<Workout> workouts = workoutRepository.findByUserOrderByDateDesc(user);
-        Map<String, String> rec = new HashMap<>();
 
         if (workouts.isEmpty()) {
-            rec.put("title", "Start Your Journey");
-            rec.put("message", "You haven't logged any workouts yet. Try a 20-minute brisk walk or light stretching today to build momentum!");
-            rec.put("category", "Beginner Friendly");
-            return rec;
+            return Map.of(
+                    "title", "Start Your Journey",
+                    "message", "You haven't logged any workouts yet. Try a 20-minute brisk walk or light stretching today to build momentum!",
+                    "category", "Beginner Friendly"
+            );
         }
 
         // Find most frequent workout type
@@ -182,27 +200,11 @@ public class WorkoutService {
 
         int totalMins = workouts.stream().mapToInt(w -> w.getDuration() != null ? w.getDuration() : 0).sum();
 
-        if (topType.equalsIgnoreCase("Cardio") || topType.equalsIgnoreCase("Running") || topType.equalsIgnoreCase("Cycling")) {
-            rec.put("title", "Cross-Training Suggestion");
-            rec.put("message", "Awesome job on endurance! You frequently log " + topType + ". Consider adding 2 sessions of Strength Training or Core workouts this week to prevent injury and boost metabolism.");
-            rec.put("category", "Strength & Core");
-        } else if (topType.equalsIgnoreCase("Strength Training") || topType.equalsIgnoreCase("Weightlifting")) {
-            rec.put("title", "Active Recovery Suggestion");
-            rec.put("message", "High power output! To maximize muscle hypertrophy and mobility, schedule a 20-minute Yoga or light cycling recovery session between heavy lifting days.");
-            rec.put("category", "Recovery & Mobility");
-        } else {
-            if (totalMins < 120) {
-                rec.put("title", "Target: 150 Active Minutes");
-                rec.put("message", "The World Health Organization recommends at least 150 minutes of moderate exercise weekly. You've logged " + totalMins + " minutes. Push for one more 30-min session this week!");
-                rec.put("category", "Weekly Goal");
-            } else {
-                rec.put("title", "High Performance Maintenance");
-                rec.put("message", "Outstanding dedication! You've logged " + totalMins + " minutes of activity. Maintain proper hydration and aim for 7-8 hours of quality sleep to optimize muscle recovery.");
-                rec.put("category", "Performance & Wellness");
-            }
-        }
-
-        return rec;
+        return recommendationStrategies.stream()
+                .filter(strategy -> strategy.supports(topType, totalMins))
+                .findFirst()
+                .map(strategy -> strategy.buildRecommendation(topType, totalMins))
+                .orElseGet(() -> new HighPerformanceStrategy().buildRecommendation(topType, totalMins));
     }
 
     /**

@@ -8,11 +8,7 @@ import java.time.LocalDateTime;
  */
 @Entity
 @Table(name = "activity_logs")
-public class ActivityLog {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class ActivityLog extends BaseEntity {
 
     @Column(nullable = false)
     private String action;
@@ -34,14 +30,6 @@ public class ActivityLog {
         this.details = details;
         this.performedBy = performedBy;
         this.timestamp = timestamp;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public String getAction() {

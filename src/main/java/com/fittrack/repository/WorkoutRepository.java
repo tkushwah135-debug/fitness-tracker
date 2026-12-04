@@ -16,4 +16,6 @@ public interface WorkoutRepository extends JpaRepository<Workout, Long> {
     List<Workout> findByUserOrderByDateDesc(User user);
 
     long countByUser(User user);
+
+    void deleteByUser(User user);
 }

@@ -10,11 +10,7 @@ import jakarta.validation.constraints.Size;
  */
 @Entity
 @Table(name = "fitness_contents")
-public class FitnessContent {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class FitnessContent extends BaseEntity implements UserOwned {
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "submitted_by", nullable = false)
@@ -47,12 +43,10 @@ public class FitnessContent {
 
     // Getters and Setters
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
+    @Override
+    @Transient
+    public User getUser() {
+        return submittedBy;
     }
 
     public User getSubmittedBy() {

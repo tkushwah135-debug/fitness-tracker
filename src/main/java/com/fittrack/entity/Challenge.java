@@ -12,11 +12,7 @@ import java.time.LocalDate;
  */
 @Entity
 @Table(name = "challenges")
-public class Challenge {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class Challenge extends BaseEntity {
 
     @NotBlank(message = "Challenge title is required")
     @Column(nullable = false)
@@ -46,14 +42,6 @@ public class Challenge {
     }
 
     // Getters and Setters
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
 
     public String getTitle() {
         return title;

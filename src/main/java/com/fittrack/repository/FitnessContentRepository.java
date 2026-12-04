@@ -20,4 +20,6 @@ public interface FitnessContentRepository extends JpaRepository<FitnessContent, 
     List<FitnessContent> findAllByOrderByIdDesc();
 
     long countByStatus(String status);
+
+    void deleteBySubmittedBy(User submittedBy);
 }

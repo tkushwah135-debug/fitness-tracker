@@ -22,4 +22,6 @@ public interface ChallengeParticipationRepository extends JpaRepository<Challeng
     boolean existsByUserAndChallenge(User user, Challenge challenge);
 
     long countByUser(User user);
+
+    void deleteByUser(User user);
 }

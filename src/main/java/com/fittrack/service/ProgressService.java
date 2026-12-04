@@ -61,9 +61,7 @@ public class ProgressService {
         ProgressEntry entry = progressEntryRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Progress entry not found with id: " + id));
 
-        if (!entry.getUser().getId().equals(user.getId())) {
-            throw new SecurityException("Unauthorized to delete this progress entry.");
-        }
+        entry.verifyOwnedBy(user, "delete");
 
         progressEntryRepository.delete(entry);
         activityLogService.log("PROGRESS_DELETED",

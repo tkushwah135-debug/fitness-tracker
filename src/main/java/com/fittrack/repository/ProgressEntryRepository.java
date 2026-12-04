@@ -18,4 +18,6 @@ public interface ProgressEntryRepository extends JpaRepository<ProgressEntry, Lo
     List<ProgressEntry> findByUserOrderByRecordedDateDesc(User user);
 
     long countByUser(User user);
+
+    void deleteByUser(User user);
 }

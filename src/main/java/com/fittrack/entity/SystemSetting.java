@@ -8,11 +8,7 @@ import jakarta.validation.constraints.NotBlank;
  */
 @Entity
 @Table(name = "system_settings")
-public class SystemSetting {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class SystemSetting extends BaseEntity {
 
     @NotBlank(message = "Setting key cannot be blank")
     @Column(name = "setting_key", nullable = false, unique = true)
@@ -31,14 +27,6 @@ public class SystemSetting {
     }
 
     // Getters and Setters
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
 
     public String getSettingKey() {
         return settingKey;

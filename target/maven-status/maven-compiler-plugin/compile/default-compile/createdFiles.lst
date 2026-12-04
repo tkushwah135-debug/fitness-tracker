@@ -16,6 +16,7 @@ com\fittrack\config\SecurityConfig.class
 com\fittrack\service\ChallengeService.class
 com\fittrack\controller\AuthController.class
 com\fittrack\repository\SystemSettingRepository.class
+com\fittrack\entity\BaseEntity.class
 com\fittrack\controller\ChallengeController.class
 com\fittrack\service\FitnessContentService.class
 com\fittrack\controller\UserController.class
@@ -24,12 +25,18 @@ com\fittrack\repository\ChallengeParticipationRepository.class
 com\fittrack\service\ActivityLogService.class
 com\fittrack\controller\FitnessContentController.class
 com\fittrack\entity\ChallengeParticipation.class
+com\fittrack\service\recommendation\WeeklyGoalStrategy.class
 com\fittrack\controller\WorkoutController.class
+com\fittrack\entity\UserOwned.class
 com\fittrack\controller\ProgressController.class
 com\fittrack\repository\UserRepository.class
 com\fittrack\entity\ActivityLog.class
+com\fittrack\service\recommendation\RecommendationStrategy.class
 com\fittrack\config\CustomAuthenticationSuccessHandler.class
 com\fittrack\entity\Workout.class
 com\fittrack\entity\FitnessContent.class
+com\fittrack\service\recommendation\StrengthRecoveryStrategy.class
 com\fittrack\FitnessTrackerApplication.class
 com\fittrack\repository\ProgressEntryRepository.class
+com\fittrack\service\recommendation\CardioCrossTrainingStrategy.class
+com\fittrack\service\recommendation\HighPerformanceStrategy.class

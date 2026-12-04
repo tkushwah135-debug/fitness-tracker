@@ -1,12 +1,13 @@
 package com.fittrack;
 
 import com.fittrack.entity.User;
-import com.fittrack.repository.UserRepository;
+import com.fittrack.repository.*;
 import com.fittrack.service.ActivityLogService;
 import com.fittrack.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -26,6 +27,18 @@ public class UserServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private WorkoutRepository workoutRepository;
+
+    @Mock
+    private ProgressEntryRepository progressEntryRepository;
+
+    @Mock
+    private ChallengeParticipationRepository participationRepository;
+
+    @Mock
+    private FitnessContentRepository fitnessContentRepository;
 
     @Mock
     private PasswordEncoder passwordEncoder;
@@ -84,5 +97,20 @@ public class UserServiceTest {
 
         assertTrue(exception.getMessage().contains("cannot delete your own active admin account"));
         verify(userRepository, never()).delete(any(User.class));
+    }
+
+    @Test
+    void testDeleteUser_DeletesAssociatedDataBeforeUser() {
+        when(userRepository.findById(10L)).thenReturn(Optional.of(sampleUser));
+
+        userService.deleteUser(10L, "admin@fittrack.com");
+
+        InOrder inOrder = inOrder(workoutRepository, progressEntryRepository,
+                participationRepository, fitnessContentRepository, userRepository);
+        inOrder.verify(workoutRepository).deleteByUser(sampleUser);
+        inOrder.verify(progressEntryRepository).deleteByUser(sampleUser);
+        inOrder.verify(participationRepository).deleteByUser(sampleUser);
+        inOrder.verify(fitnessContentRepository).deleteBySubmittedBy(sampleUser);
+        inOrder.verify(userRepository).delete(sampleUser);
     }
 }

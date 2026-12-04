@@ -1,7 +1,8 @@
 package com.fittrack.service;
 
 import com.fittrack.entity.User;
-import com.fittrack.repository.UserRepository;
+import com.fittrack.repository.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,17 +15,30 @@ import java.util.Optional;
  * profile updates, and admin user management (CRUD).
  */
 @Service
-@Transactional
+@Transactional(rollbackFor = Exception.class)
 public class UserService {
 
     private final UserRepository userRepository;
+    private final WorkoutRepository workoutRepository;
+    private final ProgressEntryRepository progressEntryRepository;
+    private final ChallengeParticipationRepository participationRepository;
+    private final FitnessContentRepository fitnessContentRepository;
     private final PasswordEncoder passwordEncoder;
     private final ActivityLogService activityLogService;
 
+    @Autowired
     public UserService(UserRepository userRepository,
+                       WorkoutRepository workoutRepository,
+                       ProgressEntryRepository progressEntryRepository,
+                       ChallengeParticipationRepository participationRepository,
+                       FitnessContentRepository fitnessContentRepository,
                        PasswordEncoder passwordEncoder,
                        ActivityLogService activityLogService) {
         this.userRepository = userRepository;
+        this.workoutRepository = workoutRepository;
+        this.progressEntryRepository = progressEntryRepository;
+        this.participationRepository = participationRepository;
+        this.fitnessContentRepository = fitnessContentRepository;
         this.passwordEncoder = passwordEncoder;
         this.activityLogService = activityLogService;
     }
@@ -126,8 +140,10 @@ public class UserService {
     }
 
     /**
-     * Deletes a user account. Protects an admin from deleting their own active account.
+     * Atomically deletes a user account and all associated records within a single transaction.
+     * Protects an admin from deleting their own active account.
      */
+    @Transactional(rollbackFor = Exception.class)
     public void deleteUser(Long userId, String currentAdminEmail) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userId));
@@ -136,9 +152,15 @@ public class UserService {
             throw new IllegalStateException("You cannot delete your own active admin account.");
         }
 
+        // Delete dependent records first inside the same transaction so partial deletions roll back on failure
+        workoutRepository.deleteByUser(user);
+        progressEntryRepository.deleteByUser(user);
+        participationRepository.deleteByUser(user);
+        fitnessContentRepository.deleteBySubmittedBy(user);
+
         userRepository.delete(user);
         activityLogService.log("USER_DELETED",
-                "User " + user.getEmail() + " was deleted by Admin",
+                "User " + user.getEmail() + " and associated records were deleted by Admin",
                 currentAdminEmail);
     }
 
